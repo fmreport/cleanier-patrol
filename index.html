@@ -173,6 +173,7 @@ const IN_CLAUDE=!!(window.claude&&window.claude.use);   // Claude 아티팩트 �
 
 /* ───────── 기본 데이터 (시트에서 목록을 못 받아올 때 쓰는 예비 목록) ───────── */
 let CUST=[];   /* 고객사 목록은 구글 시트 '고객사관리' 탭에서 받아와요 (공개 링크라 파일에 넣지 않음) */
+let CUST_FAIL=false;
 let SITES={};
 const CAT=['조명','전기','설비·배관','냉난방','소방','건축·내장','출입·보안','기타'];
 const ST=['조치 완료','임시 조치·F/U 필요','자재 구매 후 조치','별도 견적 필요','이상 없음'];
@@ -226,7 +227,7 @@ function reset(btn){if(btn.dataset.sure){const c=S.customs;S=fresh();S.customs=c
 
 /* ───────── 상단 폼 ───────── */
 function custOpts(){
- let h='<option value="">고객사를 골라주세요</option>';
+ let h=`<option value="">${CUST.length?'고객사를 골라주세요':CUST_FAIL?'목록을 못 불러왔어요. 아래에서 직접 추가해 주세요':'고객사 목록을 불러오고 있어요…'}</option>`;
  CUST.forEach(([m,l])=>{h+=`<optgroup label="${esc(m)} 담당">${l.map(n=>`<option${n===S.cust?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`});
  const all=CUST.flatMap(x=>x[1]);
  const extra=[...new Set([...S.customs,S.cust])].filter(n=>n&&!all.includes(n));
@@ -507,7 +508,7 @@ function applyCust(list){if(!Array.isArray(list)||!list.length)return;const g={}
  list.forEach(c=>{(g[c.manager]=g[c.manager]||[]).push(c.name);if(c.sites&&c.sites.length)SITES[c.name]=c.sites});
  CUST=Object.entries(g);custOpts();siteList()}
 try{applyCust(JSON.parse(localStorage.getItem('cleanier-cust')||'null'))}catch(e){}
-if(SHEET_URL&&!IN_CLAUDE)fetch(SHEET_URL+'?action=customers').then(r=>r.json()).then(j=>{if(j.ok){applyCust(j.customers);try{localStorage.setItem('cleanier-cust',JSON.stringify(j.customers))}catch(e){}}}).catch(()=>{});
+if(SHEET_URL&&!IN_CLAUDE)fetch(SHEET_URL+'?action=customers').then(r=>r.json()).then(j=>{if(j.ok){applyCust(j.customers);try{localStorage.setItem('cleanier-cust',JSON.stringify(j.customers))}catch(e){}}else throw 0}).catch(()=>{CUST_FAIL=true;custOpts()});
 
 /* 쓰는 방법: 처음엔 펼침, 이후 마지막 상태 기억 */
 try{const h=localStorage.getItem('cleanier-how');$('#how').open=h!=='0'}catch(e){$('#how').open=true}
