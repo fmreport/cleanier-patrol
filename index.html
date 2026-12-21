@@ -101,10 +101,73 @@ details.how[open] summary::after{transform:rotate(180deg)}
 @media(max-width:480px){.row{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr}h1{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .logo{display:block;height:22px;width:auto;margin:4px 0 22px}
+/* 순회 일정 · 요청사항 */
+.chd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.seg{display:flex;background:var(--g100);border-radius:10px;padding:3px;flex:none}
+.seg button{background:none;color:var(--g600);padding:7px 12px;font-size:14px;font-weight:500;border-radius:8px}
+.seg button:hover{background:none;color:var(--g900)}
+.seg button.on{background:#fff;color:var(--g900);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.days{margin-top:14px;max-height:420px;overflow:auto;margin-right:-6px;padding-right:6px}
+.day{margin-top:14px}.day:first-child{margin-top:0}
+.day h3{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--g600);display:flex;gap:6px;align-items:center}
+.day h3 .td{font-size:12px;color:var(--blue);background:var(--blue-l);border-radius:6px;padding:2px 7px}
+.ev{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:var(--g50);color:var(--g900);font-weight:400;font-size:15px;padding:12px 14px;border-radius:12px;margin-top:6px}
+.ev:hover{background:var(--g100)}
+.ev .tm{flex:none;width:44px;font-size:13px;color:var(--g500);font-variant-numeric:tabular-nums}
+.ev .ti{flex:1;min-width:0}.ev .ti small{display:block;font-size:12px;color:var(--g500)}
+.ev .ti span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .cu{flex:none;font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-l);border-radius:8px;padding:5px 9px;white-space:nowrap}
+.ev .cu b{color:#fff;background:var(--red);border-radius:9px;padding:0 6px;margin-left:4px;font-size:12px}
+.ev.nm .cu{color:var(--g500);background:var(--g100);font-weight:500}
+.ev.sel{box-shadow:inset 0 0 0 2px var(--blue)}
+.navr{display:flex;gap:6px;margin-top:12px}.navr button{flex:1}
+.calf{width:100%;height:520px;border:0;border-radius:12px;margin-top:14px;background:var(--g50)}
+.b-blue{color:var(--blue);background:var(--blue-l)}
+.rqs .chips button b{color:var(--red);margin-left:4px}
+.rq{border-radius:14px;padding:14px 16px;margin-top:10px;background:var(--g50);border:1px solid var(--g200)}
+.rq .rh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rq .rh strong{font-size:15px;font-weight:600;margin-left:2px}
+.rq p{margin:8px 0 0;font-size:15px;white-space:pre-line;color:var(--g800)}
+.rq img{width:96px;height:72px;object-fit:cover;border-radius:10px;margin-top:10px;display:block}
+.rq .meta{font-size:13px;color:var(--g500);margin-top:8px}
+.rq .ra{display:flex;gap:6px;margin-top:10px}.rq .ra button{flex:1}
+.rq.closed{opacity:.6}
+.urg button{flex:1}
 </style></head><body><div class="wrap">
 <img class="logo" src="" alt="cleanier building" id="logo">
 <h1>시설 순회 리포트</h1>
 <p class="lead">사진 찍고 몇 가지만 입력하면<br>고객사에 보낼 보고서가 완성돼요</p>
+
+<div class="card" id="schedCard">
+ <div class="chd"><h2>순회 일정</h2><div class="seg"><button class="on" data-a="sview" data-v="list">목록</button><button data-a="sview" data-v="cal">달력</button></div></div>
+ <p class="desc">고객사를 누르면 요청사항을 볼 수 있어요</p>
+ <div id="schedList"><div class="days" id="days"><p class="muted">일정을 불러오고 있어요…</p></div>
+  <div class="navr"><button class="t sm" data-a="wk" data-v="-1">‹ 이전 2주</button><button class="t sm" data-a="wk" data-v="0">오늘</button><button class="t sm" data-a="wk" data-v="1">다음 2주 ›</button></div></div>
+ <div id="schedCal" hidden><iframe class="calf" id="calf" title="시설순회 캘린더" loading="lazy"></iframe><p class="muted" style="margin:8px 0 0">달력이 보이지 않으면 회사 구글 계정으로 로그인해 주세요. 고객사 요청은 ‘목록’에서 볼 수 있어요.</p></div>
+</div>
+
+<div class="card rqs" id="reqCard">
+ <h2>고객사 요청사항</h2>
+ <p class="desc">담당 매니저가 남긴 시설 보수 요청이에요.<br>처리할 요청은 보고서 항목으로 바로 옮길 수 있어요.</p>
+ <div class="chips" id="rqTop"></div>
+ <label>고객사<select id="rqcust"></select></label>
+ <div id="rqCtx"></div>
+ <div id="rqList"></div>
+ <button class="s" data-a="rqnew" id="rqnewb" style="width:100%;margin-top:12px">+ 요청 남기기</button>
+ <div id="rqForm" class="mt" hidden>
+  <p style="margin:0;font-weight:700;font-size:16px">요청 남기기 <span class="muted" id="rqfc" style="font-weight:400"></span></p>
+  <div class="row"><label>지점·건물 <span class="opt">(선택)</span><input id="rqsite" list="rqsitelist" placeholder="예) 수원"><datalist id="rqsitelist"></datalist></label>
+   <label>위치<input id="rqloc" placeholder="예) 3층 남자 화장실"></label></div>
+  <label>요청 내용<textarea id="rqtext" placeholder="예) 세면대 아래 배관에서 물이 새요. 다음 순회 때 확인 부탁드려요"></textarea></label>
+  <label>급한가요?</label><div class="chips urg"><button class="on" data-a="rqurg" data-v="보통">보통</button><button data-a="rqurg" data-v="긴급">긴급</button></div>
+  <div class="row"><label>요청자<input id="rqby" list="mgrlist" placeholder="이름"><datalist id="mgrlist"></datalist></label>
+   <label>희망일 <span class="opt">(선택)</span><input type="date" id="rqwant"></label></div>
+  <div class="ph" id="rqph"></div>
+  <label class="btn pbtn fb">사진 올리기 (선택, 최대 3장)<input type="file" accept="image/*" multiple id="rqphin"></label>
+  <p id="rqst" class="toast" hidden></p>
+  <div class="next" style="margin-top:16px"><button class="t" data-a="rqcancel" style="flex:0 0 auto">취소</button><button data-a="rqsend">요청 보내기</button></div>
+ </div>
+</div>
 
 <details class="how" id="how">
  <summary>이렇게 쓰면 돼요</summary>
@@ -172,7 +235,7 @@ const SHEET_TOKEN='cleanier-patrol-2026';
 const IN_CLAUDE=!!(window.claude&&window.claude.use);   // Claude 아티팩트 안에서는 외부 전송이 막혀 있어요
 
 /* ───────── 기본 데이터 (시트에서 목록을 못 받아올 때 쓰는 예비 목록) ───────── */
-let CUST=[];   /* 고객사 목록은 구글 시트 '고객사관리' 탭에서 받아와요 (공개 링크라 파일에 넣지 않음) */
+let CUST=[];
 let CUST_FAIL=false;
 let SITES={};
 const CAT=['조명','전기','설비·배관','냉난방','소방','건축·내장','출입·보안','기타'];
@@ -194,7 +257,7 @@ const today=()=>new Date().toLocaleDateString('sv');
 const amt=m=>(Number(m.qty)||0)*(Number(m.unit)||0);
 const rid=()=>'R'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
 const fresh=()=>({rid:rid(),cust:'',site:'',date:today(),author:'',items:[],opinion:'',customs:[],open:-1,synced:''});
-const newItem=()=>({loc:'',cat:'',found:'',before:[],action:'',status:'',after:[],fu:'',mats:[]});
+const newItem=()=>({loc:'',cat:'',found:'',before:[],action:'',status:'',after:[],fu:'',mats:[],req:''});
 const newMat=()=>({name:'',spec:[],qty:'',unit:'',link:''});
 let S=fresh(),tm,tt,SAMPLE=null,DLS=null;
 function say(t){const e=$('#sv');e.textContent=t;e.classList.remove('off');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('off'),2200)}
@@ -246,7 +309,7 @@ function photoGrid(arr,i,st,cap){return `<div class="ph">${arr.map((p,k)=>`<div>
   ${cap?`<input data-i="${i}" data-st="${st}" data-p="${k}" data-f="cap" value="${esc(p.cap)}" placeholder="설명 (선택)">`:''}</div>`).join('')}</div>`}
 function picker(i,st,label,m){return `<label class="btn pbtn fb">${label}<input type="file" accept="image/*" multiple data-a="ph" data-i="${i}" data-st="${st}"${m!=null?` data-m="${m}"`:''}></label>`}
 function head(it){const t=it.before[0]||it.after[0];
- return `${t?`<img class="th" src="${t.src}" alt="">`:''}<span class="tt">${esc(it.loc)||'<span style="color:var(--g400)">위치를 입력해 주세요</span>'}<small>${esc(it.cat||'분류 없음')}${it.mats.length?` · 자재 ${it.mats.length}개`:''}</small></span>${it.status?`<span class="badge ${STC[it.status]}">${esc(it.status)}</span>`:''}`}
+ return `${t?`<img class="th" src="${t.src}" alt="">`:''}<span class="tt">${esc(it.loc)||'<span style="color:var(--g400)">위치를 입력해 주세요</span>'}<small>${it.req?'<span style="color:var(--blue)">요청 처리</span> · ':''}${esc(it.cat||'분류 없음')}${it.mats.length?` · 자재 ${it.mats.length}개`:''}</small></span>${it.status?`<span class="badge ${STC[it.status]}">${esc(it.status)}</span>`:''}`}
 function render(){
  $('#items').innerHTML=S.items.map((it,i)=>{const open=S.open===i;
  return `<article class="it${open?' open':''}" id="it${i}">
@@ -491,7 +554,7 @@ async function sync(pdf,name){
  syncSt('구글 시트에 사진과 PDF를 올리고 있어요…');
  try{const items=[];
   for(let i=0;i<S.items.length;i++){const x=S.items[i];
-   items.push({no:i+1,loc:x.loc,cat:x.cat,found:x.found,action:x.action,status:x.status,fu:x.fu,
+   items.push({no:i+1,req:x.req||'',loc:x.loc,cat:x.cat,found:x.found,action:x.action,status:x.status,fu:x.fu,
     before:x.before.map(p=>p.src),after:x.after.map(p=>p.src),
     thumbBefore:await thumb(x.before[0]&&x.before[0].src),thumbAfter:await thumb(x.after[0]&&x.after[0].src),
     mats:await Promise.all(x.mats.map(async m=>({name:m.name,qty:m.qty,unit:m.unit,amount:amt(m),link:m.link,spec:m.spec,thumb:await thumb(m.spec[0])})))})}
@@ -499,14 +562,111 @@ async function sync(pdf,name){
    pdf:LAST_PDF?{name:(LAST_NAME||fileName())+'.pdf',data:await toDataUrl(LAST_PDF)}:null};const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify(p)});const j=await r.json();
   if(!j.ok)throw new Error(j.error||'저장 실패');
   S.synced=new Date().toLocaleString('ko-KR');save();
-  syncSt(`구글 시트에도 저장했어요 (항목 ${j.items}개${j.mats?`, 자재 ${j.mats}개`:''}${j.pdf?', PDF 포함':''})`)}
+  syncSt(`구글 시트에도 저장했어요 (항목 ${j.items}개${j.mats?`, 자재 ${j.mats}개`:''}${j.pdf?', PDF 포함':''}${j.reqs?`, 요청 ${j.reqs}건 처리`:''})`);
+  if(j.reqs)loadReq()}
  catch(e){syncSt('구글 시트에 저장하지 못했어요. 인터넷 연결을 확인하고 다시 보내주세요',1)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-a="sync"]'))sync()});
 
+/* ───────── 순회 일정 · 고객사 요청사항 ───────── */
+const CAL_ID='c_f4726a24422ce9a740b0161410ee496a505ac1a7aefb03ea4614ba4dc12bb30b@group.calendar.google.com';
+let CUSTL=CUST.flatMap(([m,l])=>l.map(n=>({manager:m,name:n,sites:SITES[n]||[],keys:[]})));
+let EV=null,EVERR='',WK=0,REQ=null,REQERR='',RQ={cust:'',site:'',date:'',ev:-1,urg:'보통',photos:[]};
+const nz=s=>String(s||'').replace(/[\s\-_()·.]/g,'').toLowerCase();
+const WD=['일','월','화','수','목','금','토'];
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const ymdL=d=>d.toLocaleDateString('sv');
+function matchCust(title){const t=nz(String(title).replace(/^\s*\[[^\]]*\]\s*/,''));let best=null;
+ CUSTL.forEach(c=>{[[c.name,0],...c.keys.map(k=>[k,0]),...c.sites.map(x=>[x,x])].forEach(([w,site])=>{const k=nz(w);if(k.length<2||!t.includes(k))return;
+  if(!best||k.length>best.len)best={cust:c.name,site:site||'',len:k.length}})});
+ if(best&&!best.site){const c=CUSTL.find(x=>x.name===best.cust);let L=0;(c.sites||[]).forEach(x=>{const k=nz(x);if(k.length>L&&t.includes(k)){best.site=x;L=k.length}})}
+ return best}
+const openReqs=n=>(REQ||[]).filter(q=>q.cust===n&&q.status!=='완료'&&q.status!=='취소');
+async function loadSched(){if(!SHEET_URL||IN_CLAUDE){EVERR='이 화면에서는 일정을 불러올 수 없어요';renderSched();return}
+ EV=null;EVERR='';renderSched();const s=addDays(new Date(),WK*14),e=addDays(s,13);
+ try{const j=await fetch(`${SHEET_URL}?action=schedule&from=${ymdL(s)}&to=${ymdL(e)}`).then(r=>r.json());if(!j.ok)throw new Error(j.error);EV=j.events}
+ catch(x){EVERR='일정을 불러오지 못했어요. 잠시 후 다시 열어주세요'}renderSched()}
+function renderSched(){const box=$('#days');if(!box)return;
+ if(EVERR){box.innerHTML=`<p class="muted">${esc(EVERR)}</p>`;return}
+ if(!EV){box.innerHTML='<p class="muted">일정을 불러오고 있어요…</p>';return}
+ if(!EV.length){box.innerHTML='<p class="muted">이 기간에는 일정이 없어요</p>';return}
+ const by={};EV.forEach((e,k)=>{const d=new Date(e.start),key=ymdL(d);(by[key]=by[key]||[]).push({e,k,d})});
+ const td=today();
+ box.innerHTML=Object.keys(by).sort().map(key=>{const d=new Date(key+'T00:00:00');
+  return `<div class="day"><h3>${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})${key===td?'<span class="td">오늘</span>':''}</h3>${by[key].sort((a,b)=>a.d-b.d).map(({e,k,d})=>{
+   const m=e.m||(e.m=matchCust(e.title)||0),tag=(String(e.title).match(/^\s*\[([^\]]*)\]/)||[])[1]||'',ti=String(e.title).replace(/^\s*\[[^\]]*\]\s*/,'');
+   const n=m?openReqs(m.cust).length:0;
+   return `<button class="ev${m?'':' nm'}${RQ.ev===k?' sel':''}" data-a="evc" data-v="${k}"><span class="tm">${e.allDay?'종일':d.toTimeString().slice(0,5)}</span><span class="ti">${tag?`<small>${esc(tag)}</small>`:''}<span>${esc(ti)}</span></span><span class="cu">${m?`${esc(m.cust)}${n?`<b>${n}</b>`:''}`:'고객사 미연결'}</span></button>`}).join('')}</div>`}).join('');
+ const t=box.querySelector('.td');if(t&&WK===0&&!box.dataset.sc){box.dataset.sc=1;box.scrollTop=t.closest('.day').offsetTop-box.offsetTop}}
+async function loadReq(){if(!SHEET_URL||IN_CLAUDE){REQERR='이 화면에서는 요청사항을 불러올 수 없어요';renderReq();return}
+ try{const j=await fetch(SHEET_URL+'?action=requests').then(r=>r.json());if(!j.ok)throw new Error(j.error);REQ=j.requests;REQERR=''}
+ catch(x){REQERR='요청사항을 불러오지 못했어요'}renderReq();renderSched()}
+function rqOpts(){const sel=$('#rqcust');if(!sel)return;let h='<option value="">고객사를 골라주세요</option>';
+ const g={};CUSTL.forEach(c=>{(g[c.manager]=g[c.manager]||[]).push(c.name)});
+ Object.entries(g).forEach(([m,l])=>{h+=`<optgroup label="${esc(m)} 담당">${l.map(n=>`<option${n===RQ.cust?' selected':''}>${esc(n)}</option>`).join('')}</optgroup>`});
+ sel.innerHTML=h;$('#mgrlist').innerHTML=Object.keys(g).map(m=>`<option value="${esc(m)}">`).join('')}
+const RQC={'접수':'b-amb','진행 중':'b-blue','완료':'b-ok','취소':'b-gr'};
+function renderReq(){if(!$('#rqList'))return;
+ const open=(REQ||[]).filter(q=>q.status!=='완료'&&q.status!=='취소'),cnt={};open.forEach(q=>cnt[q.cust]=(cnt[q.cust]||0)+1);
+ $('#rqTop').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<button class="${n===RQ.cust?'on':''}" data-a="rqpick" data-v="${esc(n)}">${esc(n)}<b>${c}</b></button>`).join('');
+ $('#rqcust').value=RQ.cust;
+ const ev=RQ.ev>=0&&EV&&EV[RQ.ev];
+ $('#rqCtx').innerHTML=RQ.cust&&RQ.cust!==S.cust?`<button class="t sm" data-a="rqreport" style="width:100%;margin-top:10px">이 고객사로 보고서 쓰기${ev?` (${new Date(ev.start).getMonth()+1}/${new Date(ev.start).getDate()} 일정)`:''}</button>`:'';
+ const L=$('#rqList');
+ if(REQERR){L.innerHTML=`<p class="muted" style="margin-top:12px">${esc(REQERR)}</p>`;return}
+ if(!RQ.cust){L.innerHTML=`<p class="muted" style="margin-top:12px">${REQ?`미처리 요청 ${open.length}건이 있어요. 위 일정이나 목록에서 고객사를 골라주세요`:'요청사항을 불러오고 있어요…'}</p>`;return}
+ if(!REQ){L.innerHTML='<p class="muted" style="margin-top:12px">요청사항을 불러오고 있어요…</p>';return}
+ const list=REQ.filter(q=>q.cust===RQ.cust).sort((a,b)=>((a.status==='완료'||a.status==='취소')-(b.status==='완료'||b.status==='취소'))||(b.urg==='긴급')-(a.urg==='긴급')||String(b.at).localeCompare(a.at));
+ if(!list.length){L.innerHTML='<p class="muted" style="margin-top:12px">아직 남긴 요청이 없어요</p>';return}
+ const inRep=new Set(S.items.map(x=>x.req).filter(Boolean));
+ L.innerHTML=list.map(q=>{const closed=q.status==='완료'||q.status==='취소',at=new Date(q.at);
+  return `<div class="rq${closed?' closed':''}"><div class="rh"><span class="badge ${RQC[q.status]||'b-gr'}">${esc(q.status)}</span>${q.urg==='긴급'?'<span class="badge b-red">긴급</span>':''}<strong>${esc([q.site,q.loc].filter(Boolean).join(' · ')||'위치 미입력')}</strong></div>
+   <p>${esc(q.text)}</p>${q.thumb?`<img src="${q.thumb}" alt="요청 사진">`:''}
+   <div class="meta">${esc(q.by||'요청자 미입력')} · ${isNaN(at)?'':`${at.getMonth()+1}/${at.getDate()} 요청`}${q.want?` · 희망 ${esc(q.want.slice(5).replace('-','/'))}`:''}${q.photos>1?` · 사진 ${q.photos}장`:''}${q.done?` · 처리: ${esc(q.done)}`:''}${q.doneAt?` (${esc(q.doneAt.slice(5).replace('-','/'))})`:''}</div>
+   ${closed?'':`<div class="ra">${inRep.has(q.id)?'<button class="t sm" disabled>보고서에 추가했어요</button>':`<button class="s sm" data-a="rq2item" data-v="${esc(q.id)}">보고서 항목으로 추가</button>`}</div>`}</div>`}).join('')}
+function pickReq(n,site,ev){RQ.cust=n;RQ.site=site||'';RQ.ev=ev??-1;renderReq();renderSched();rqFormFill()}
+function rqFormFill(){$('#rqfc').textContent=RQ.cust?'· '+RQ.cust:'';$('#rqsitelist').innerHTML=(SITES[RQ.cust]||[]).map(x=>`<option value="${esc(x)}">`).join('');
+ if(RQ.site&&!$('#rqsite').value)$('#rqsite').value=RQ.site;
+ const c=CUSTL.find(x=>x.name===RQ.cust);if(c&&!$('#rqby').dataset.typed)$('#rqby').value=c.manager}
+function rqPhotos(){$('#rqph').innerHTML=RQ.photos.map((src,k)=>`<div><img src="${src}" alt=""><button class="del" data-a="rqdelph" data-v="${k}" aria-label="사진 삭제">×</button></div>`).join('')}
+function rqSt(t){const p=$('#rqst');p.hidden=!t;p.textContent=t||''}
+async function rqSend(btn){if(!RQ.cust){rqSt('고객사를 먼저 골라주세요');return}
+ const text=$('#rqtext').value.trim();if(!text){rqSt('요청 내용을 적어주세요');return}
+ if(!SHEET_URL||IN_CLAUDE){rqSt('이 화면에서는 요청을 보낼 수 없어요');return}
+ btn.disabled=true;rqSt('요청을 보내고 있어요…');
+ try{const p={token:SHEET_TOKEN,type:'request',cust:RQ.cust,site:$('#rqsite').value.trim(),loc:$('#rqloc').value.trim(),text,urg:RQ.urg,by:$('#rqby').value.trim(),want:$('#rqwant').value,photos:RQ.photos,thumb:await thumb(RQ.photos[0],200)};
+  const j=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify(p)}).then(r=>r.json());if(!j.ok)throw new Error(j.error);
+  (REQ=REQ||[]).push(j.request);['#rqsite','#rqloc','#rqtext','#rqwant'].forEach(s=>$(s).value='');RQ.photos=[];rqPhotos();RQ.urg='보통';document.querySelectorAll('[data-a="rqurg"]').forEach(b=>b.classList.toggle('on',b.dataset.v==='보통'));
+  $('#rqForm').hidden=true;$('#rqnewb').hidden=false;rqSt('');renderReq();renderSched();say('요청을 남겼어요')}
+ catch(x){rqSt('요청을 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요')}finally{btn.disabled=false}}
+function rq2item(id){const q=(REQ||[]).find(x=>x.id===id);if(!q)return;
+ if(S.cust&&S.cust!==q.cust&&S.items.length){say('지금 쓰는 보고서는 다른 고객사예요. 보고서를 마치고 추가해 주세요');return}
+ if(S.cust!==q.cust){S.cust=q.cust;S.site=q.site||RQ.site||S.site}
+ const ev=RQ.ev>=0&&EV&&EV[RQ.ev];if(ev&&!S.items.length)S.date=ymdL(new Date(ev.start));
+ initForm();const it=newItem();it.loc=q.loc;it.found=q.text;it.req=q.id;if(q.urg==='긴급')it.fu='';S.items.push(it);renderReq();openItem(S.items.length-1);say('요청을 항목으로 옮겼어요. 사진과 조치 내용을 채워주세요')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+ if(a==='sview'){document.querySelectorAll('[data-a="sview"]').forEach(b=>b.classList.toggle('on',b===t));$('#schedList').hidden=v!=='list';$('#schedCal').hidden=v!=='cal';
+  if(v==='cal'&&!$('#calf').src)$('#calf').src='https://calendar.google.com/calendar/embed?src='+encodeURIComponent(CAL_ID)+'&ctz=Asia%2FSeoul&mode=WEEK&showTitle=0&showPrint=0&showCalendars=0'}
+ else if(a==='wk'){WK=+v?WK+(+v):0;delete $('#days').dataset.sc;loadSched()}
+ else if(a==='evc'){const ev=EV[+v],m=ev&&ev.m;if(!m){say('이 일정은 고객사를 찾지 못했어요. 시트의 ‘캘린더 키워드’에 추가해 주세요');return}
+  pickReq(m.cust,m.site,+v);$('#reqCard').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(a==='rqpick'){pickReq(RQ.cust===v?'':v)}
+ else if(a==='rqreport'){const ev=RQ.ev>=0&&EV&&EV[RQ.ev];if(S.items.length&&S.cust&&S.cust!==RQ.cust){say('지금 쓰는 보고서를 먼저 마쳐주세요. 새로 쓰려면 ‘처음부터 다시 쓰기’를 눌러주세요');return}
+  S.cust=RQ.cust;S.site=RQ.site||'';if(ev)S.date=ymdL(new Date(ev.start));initForm();save();renderReq();say(`${S.cust} 보고서를 시작해요`);document.querySelector('#cust').closest('.card').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(a==='rqnew'){if(!RQ.cust){say('고객사를 먼저 골라주세요');$('#rqcust').focus();return}$('#rqForm').hidden=false;t.hidden=true;rqFormFill();$('#rqloc').focus()}
+ else if(a==='rqcancel'){$('#rqForm').hidden=true;$('#rqnewb').hidden=false;rqSt('')}
+ else if(a==='rqurg'){RQ.urg=v;document.querySelectorAll('[data-a="rqurg"]').forEach(b=>b.classList.toggle('on',b===t))}
+ else if(a==='rqdelph'){RQ.photos.splice(+v,1);rqPhotos()}
+ else if(a==='rqsend')rqSend(t);
+ else if(a==='rq2item')rq2item(v)});
+$('#rqcust').addEventListener('change',e=>pickReq(e.target.value));
+$('#rqby').addEventListener('input',e=>{e.target.dataset.typed=1});
+$('#rqphin').addEventListener('change',async e=>{const fs=[...e.target.files];for(const f of fs){if(RQ.photos.length>=3)break;try{RQ.photos.push(await shrink(f))}catch(x){say('읽지 못한 사진이 있어요')}}e.target.value='';rqPhotos()});
+rqOpts();renderReq();loadSched();loadReq();
+
 /* 고객사 목록: 관리자가 구글 시트 '고객사관리' 탭에서 수정 → 작성기를 열 때 받아와요 */
-function applyCust(list){if(!Array.isArray(list)||!list.length)return;const g={};SITES={};
+function applyCust(list){if(!Array.isArray(list)||!list.length)return;const g={};SITES={};CUSTL=list.map(c=>({...c,keys:c.keys||[]}));
  list.forEach(c=>{(g[c.manager]=g[c.manager]||[]).push(c.name);if(c.sites&&c.sites.length)SITES[c.name]=c.sites});
- CUST=Object.entries(g);custOpts();siteList()}
+ CUST=Object.entries(g);custOpts();siteList();rqOpts();if(EV)EV.forEach(e=>delete e.m);renderSched();renderReq()}
 try{applyCust(JSON.parse(localStorage.getItem('cleanier-cust')||'null'))}catch(e){}
 if(SHEET_URL&&!IN_CLAUDE)fetch(SHEET_URL+'?action=customers').then(r=>r.json()).then(j=>{if(j.ok){applyCust(j.customers);try{localStorage.setItem('cleanier-cust',JSON.stringify(j.customers))}catch(e){}}else throw 0}).catch(()=>{CUST_FAIL=true;custOpts()});
 
